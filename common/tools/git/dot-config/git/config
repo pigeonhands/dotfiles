@@ -1,0 +1,2 @@
+[log]
+	date = format-local:%a %b %d %Y %I:%M:%S %p
