@@ -36,7 +36,7 @@ fi
 typeset -gA git_info
 if (( ${+functions[git-info]} )); then
   zstyle ':zim:git-info:branch' format '%b'
-  zstyle ':zim:git-info:commit' format 'HEAD %F{green}(%c)'
+  zstyle ':zim:git-info:commit' format 'HEAD'
   zstyle ':zim:git-info:action' format ' %F{yellow}(${(U):-%s})'
   zstyle ':zim:git-info:stashed' format '\$'
   zstyle ':zim:git-info:unindexed' format '!'
@@ -47,6 +47,13 @@ if (( ${+functions[git-info]} )); then
       'status' '%S%I%i%A%B' \
       'prompt' ' on %%B%F{magenta}%b%c%s${git_info[status]:+" %F{red}[${(e)git_info[status]}]"}%f%%b'
   add-zsh-hook precmd git-info
+fi
+
+# Make zim's git log aliases (Gl, Glo, GlO, ...) respect log.date instead of
+# hardcoded ISO dates.
+if (( ${+_git_log_fuller_format} )); then
+  _git_log_fuller_format=${${_git_log_fuller_format//\%ai/%ad}//\%ci/%cd}
+  _git_log_oneline_medium_format=${_git_log_oneline_medium_format//\%as/%ad}
 fi
 
 function _is_in_terminal_emulator() {
@@ -117,6 +124,13 @@ function myjj() {
     [[ -n "$jj_ref" ]] && echo -n " %F{purple}${jj_ref}%f"
 }
 
+# 4b. Git short commit hash
+function mygit_sha() {
+    local sha
+    sha="$(command git rev-parse --short HEAD 2>/dev/null)" || return
+    echo -n " %F{blue}${sha}%f"
+}
+
 # 5. Python Virtual Environment
 function my_venv() {
     [[ -n "$VIRTUAL_ENV" ]] || return
@@ -126,7 +140,7 @@ function my_venv() {
 # 6. Combined Dynamic Services (Git, JJ, Python Venv)
 function svc_prompts() {
     local git_out="${(e)git_info[prompt]}"
-    [[ -n "$git_out" ]] && echo -n "$git_out"
+    [[ -n "$git_out" ]] && { echo -n "$git_out"; mygit_sha }
     myjj
     my_venv
 }
