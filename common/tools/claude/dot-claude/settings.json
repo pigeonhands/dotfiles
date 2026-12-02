@@ -1,5 +1,5 @@
 {
-  "model": "claude-opus-4-6",
+  "model": "claude-opus-5-5",
   "hooks": {
     "SessionStart": [
       {
@@ -17,8 +17,8 @@
   "enabledPlugins": {
     "rust-analyzer-lsp@claude-plugins-official": true
   },
+  "feedbackDrafts": "off",
   "tui": "fullscreen",
   "switchModelsOnFlag": true,
-  "agentPushNotifEnabled": true,
-  "feedbackDrafts": "off"
+  "agentPushNotifEnabled": true
 }
